@@ -20,16 +20,13 @@ public class ClassifyFeedbackWorker {
   private static final Logger LOG = LoggerFactory.getLogger(ClassifyFeedbackWorker.class);
 
   private final AnthropicClient anthropicClient;
-  private final ObjectMapper objectMapper;
+  private final ObjectMapper objectMapper = new ObjectMapper();
   private final Model model;
 
   public ClassifyFeedbackWorker(
-      @Value("${anthropic.api-key}") String apiKey,
-      @Value("${anthropic.model}") String model,
-      ObjectMapper objectMapper) {
+      @Value("${anthropic.api-key}") String apiKey, @Value("${anthropic.model}") String model) {
     this.anthropicClient = AnthropicOkHttpClient.builder().apiKey(apiKey).build();
     this.model = Model.of(model);
-    this.objectMapper = objectMapper;
   }
 
   @JobWorker(type = "classify-feedback")
