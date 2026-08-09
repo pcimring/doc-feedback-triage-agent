@@ -27,6 +27,15 @@
       <artifactId>spring-boot-starter</artifactId>
     </dependency>
 
+    <!-- Spring Boot's dependency management downgrades this to 5.5.2, but
+         camunda-client-java 8.9.14 calls a method that only exists from 5.6.3
+         onward. Pin explicitly to override Spring's managed version. -->
+    <dependency>
+      <groupId>org.apache.httpcomponents.client5</groupId>
+      <artifactId>httpclient5</artifactId>
+      <version>5.6.3</version>
+    </dependency>
+
     <dependency>
       <groupId>io.camunda</groupId>
       <artifactId>camunda-spring-boot-3-starter</artifactId>
