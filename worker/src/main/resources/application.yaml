@@ -1,0 +1,17 @@
+camunda:
+  client:
+    mode: self-managed
+    auth:
+      method: basic
+      username: demo
+      password: demo
+    grpc-address: http://localhost:26500
+    rest-address: http://localhost:8080
+
+anthropic:
+  api-key: ${ANTHROPIC_API_KEY}
+  model: claude-haiku-4-5-20251001
+
+logging:
+  level:
+    io.pcimring.docfeedback: INFO
