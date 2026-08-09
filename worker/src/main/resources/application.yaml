@@ -12,6 +12,11 @@ anthropic:
   api-key: ${ANTHROPIC_API_KEY}
   model: claude-haiku-4-5-20251001
 
+github:
+  token: ${DOC_FEEDBACK_GITHUB_TOKEN}
+  owner: pcimring
+  repo: docs-feedback-demo
+
 logging:
   level:
     io.pcimring.docfeedback: INFO

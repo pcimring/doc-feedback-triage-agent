@@ -42,6 +42,14 @@
       <version>8.9.14</version>
     </dependency>
 
+    <!-- Just for RestClient (used by FileGithubIssueWorker), not the full
+         spring-boot-starter-web, which would pull in an embedded Tomcat this
+         background worker doesn't need. -->
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-web</artifactId>
+    </dependency>
+
     <dependency>
       <groupId>com.anthropic</groupId>
       <artifactId>anthropic-java</artifactId>
