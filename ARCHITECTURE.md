@@ -2,11 +2,12 @@
 
 ## Overview
 
-`doc-feedback-triage-agent` automates the first pass of handling feedback
-left on developer documentation pages. A reader's comment comes in; the
-process classifies it, automatically discards it if it looks like spam,
-otherwise routes it to a person for a quick sanity check, and then files a
-GitHub issue reflecting the reviewed classification.
+`doc-feedback-triage-agent` illustrates a simplified, end-to-end BPMN flow
+for handling feedback on developer documentation — the kind of process that
+might run after a reader clicks "submit" on a feedback widget. A comment
+comes in; the process classifies it, automatically discards it if it looks
+like spam, otherwise routes it to a person for a quick sanity check, and
+then files a GitHub issue reflecting the reviewed classification.
 
 It's a small, complete example of a common automation pattern: use an LLM
 for a judgment call that doesn't need to be perfect (classification), keep a
