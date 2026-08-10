@@ -1,8 +1,8 @@
 # doc-feedback-triage-agent
 
-A small, real, end-to-end Camunda 8 process: AI-assisted triage of feedback
-left on developer documentation pages, with a human review step before
-anything gets filed.
+A Camunda 8 process that triages feedback left on developer documentation
+pages: an LLM classifies it, spam is discarded automatically, and everything
+else goes through a human review step before a GitHub issue is filed.
 
 ```
 Start → Classify Feedback (Java worker, Claude Haiku 4.5)
@@ -13,19 +13,11 @@ Start → Classify Feedback (Java worker, Claude Haiku 4.5)
                     → Issue Filed
 ```
 
-See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for a step-by-step walkthrough of
-how the API call, Zeebe, the two job workers, and the human review step fit
-together.
+See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for an overview of what this
+project demonstrates and a step-by-step walkthrough of how the API call,
+Zeebe, the two job workers, and the human review step fit together.
 
-## Why this exists
-
-A demo built to be genuinely run, not just described: a real BPMN process
-deployed to a real Camunda 8 cluster, driven by two real job workers, backed
-by a real LLM call and a real GitHub API call. Built while ramping up on
-Kubernetes/Helm and Camunda 8 specifically to have hands-on, defensible
-evidence of that ramp — not just claims of it.
-
-## Architecture
+## Components
 
 - **`models/doc-feedback-triage.bpmn`** — the process definition (Camunda
   Modeler / Zeebe execution semantics).

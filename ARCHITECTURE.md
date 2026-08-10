@@ -1,9 +1,23 @@
 # Architecture
 
-This document walks through every moving part in `doc-feedback-triage-agent`
-and how they connect, from the API call that starts a run to the GitHub
-issue that comes out the other end. It assumes no prior BPMN or Camunda
-knowledge.
+## Overview
+
+`doc-feedback-triage-agent` automates the first pass of handling feedback
+left on developer documentation pages. A reader's comment comes in; the
+process classifies it, automatically discards it if it looks like spam,
+otherwise routes it to a person for a quick sanity check, and then files a
+GitHub issue reflecting the reviewed classification.
+
+It's a small, complete example of a common automation pattern: use an LLM
+for a judgment call that doesn't need to be perfect (classification), keep a
+human in the loop before anything external happens (review), and let a
+workflow engine — Camunda 8, here — handle the sequencing, branching, and
+state in between, including one step that runs fully automatically and
+another that waits on a person, within the same process.
+
+The rest of this document walks through every moving part and how they
+connect, from the API call that starts a run to the GitHub issue that comes
+out the other end. It assumes no prior BPMN or Camunda knowledge.
 
 ## The pieces, at a glance
 
