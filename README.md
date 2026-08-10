@@ -49,15 +49,18 @@ downgrades it to 5.5.2.
 ## Running it
 
 Prerequisites: a Camunda 8 Self-Managed cluster reachable at
-`localhost:26500` (gRPC) / `localhost:8080` (REST) — e.g. the Helm chart on a
-local k3s cluster — and a GitHub repo to file issues into.
+`localhost:26500` (gRPC) / `localhost:8080` (REST) — e.g. the
+[Helm chart's quick-install path](https://docs.camunda.io/docs/self-managed/deployment/helm/install/quick-install/)
+on a local Kubernetes cluster — and a GitHub repo to file issues into.
 
-1. Deploy the process:
+1. Deploy the process via the
+   [deploy resources endpoint](https://docs.camunda.io/docs/apis-tools/orchestration-cluster-api-rest/specifications/create-deployment/)
+   (multipart upload — the `resources` field name is required, not the
+   filename) or [Camunda Modeler](https://docs.camunda.io/docs/components/modeler/desktop-modeler/deploy-diagram/):
    ```
-   zbctl deploy models/doc-feedback-triage.bpmn --insecure
+   curl -u demo:demo -F "resources=@models/doc-feedback-triage.bpmn" \
+     http://localhost:8080/v2/deployments
    ```
-   (or via Camunda Modeler / the REST API's multipart deploy endpoint — the
-   `resources` field name is required, not the filename)
 
 2. Configure `worker/.env` (gitignored, loaded into JVM system properties at
    startup — never exported into the shell):
@@ -73,16 +76,20 @@ local k3s cluster — and a GitHub repo to file issues into.
    cd worker && mvn spring-boot:run
    ```
 
-4. Start a process instance (via curl, Swagger UI, or Tasklist — all three
+4. Start a process instance via the
+   [create process instance endpoint](https://docs.camunda.io/docs/apis-tools/orchestration-cluster-api-rest/specifications/create-process-instance/)
+   (curl, Swagger UI, or [Tasklist's "start process" page](https://docs.camunda.io/docs/components/tasklist/userguide/starting-processes/)
    are interchangeable front ends to the same API) with `page` and `comment`
    variables, e.g.:
    ```json
    {"page": "docs/kubernetes/helm-values.md", "comment": "The helm install command in this doc is missing the --namespace flag"}
    ```
 
-5. Non-spam instances pause at **Review classification** in Tasklist for a
-   human to confirm or override the category before the GitHub issue is
-   filed.
+5. Non-spam instances pause at **Review classification** — a
+   [user task](https://docs.camunda.io/docs/components/modeler/bpmn/user-tasks/) —
+   in [Tasklist](https://docs.camunda.io/docs/components/tasklist/introduction-to-tasklist/)
+   for a human to confirm or override the category before the GitHub issue
+   is filed.
 
 ## What's not included
 
