@@ -13,6 +13,10 @@ Start → Classify Feedback (Java worker, Claude Haiku 4.5)
                     → Issue Filed
 ```
 
+See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for a step-by-step walkthrough of
+how the API call, Zeebe, the two job workers, and the human review step fit
+together.
+
 ## Why this exists
 
 A demo built to be genuinely run, not just described: a real BPMN process
