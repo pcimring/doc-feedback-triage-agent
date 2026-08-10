@@ -4,13 +4,14 @@ A Camunda 8 process that triages feedback left on developer documentation
 pages: an LLM classifies it, spam is discarded automatically, and everything
 else goes through a human review step before a GitHub issue is filed.
 
-```
-Start → Classify Feedback (Java worker, Claude Haiku 4.5)
-      → Gateway "Spam?"
-          spam     → Discarded
-          not spam → Review classification (human, Tasklist)
-                    → File GitHub Issue (Java worker)
-                    → Issue Filed
+```mermaid
+flowchart LR
+    Start([Start]) --> Classify["Classify Feedback<br/>(Java worker, Claude Haiku 4.5)"]
+    Classify --> Gateway{Spam?}
+    Gateway -- spam --> Discarded([Discarded])
+    Gateway -- not spam --> Review["Review classification<br/>(human, Tasklist)"]
+    Review --> File["File GitHub Issue<br/>(Java worker)"]
+    File --> Filed([Issue Filed])
 ```
 
 See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for an overview of what this
