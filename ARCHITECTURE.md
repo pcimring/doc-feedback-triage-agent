@@ -1,8 +1,9 @@
 # Architecture
 
-This walks through every moving part in `doc-feedback-triage-agent` and how
-they connect, from the API call that starts a run to the GitHub issue that
-comes out the other end. It assumes no prior BPMN or Camunda knowledge.
+This document walks through every moving part in `doc-feedback-triage-agent`
+and how they connect, from the API call that starts a run to the GitHub
+issue that comes out the other end. It assumes no prior BPMN or Camunda
+knowledge.
 
 ## The pieces, at a glance
 
@@ -10,15 +11,15 @@ comes out the other end. It assumes no prior BPMN or Camunda knowledge.
 |---|---|
 | **BPMN process definition** (`models/doc-feedback-triage.bpmn`) | A flowchart: the steps feedback goes through, and the order/branching rules between them. Written once, deployed to Camunda. |
 | **Zeebe** | Camunda 8's process engine. It reads the flowchart and, for every submission, walks one instance of it through the steps — tracking where that instance currently is, evaluating branches, and creating work items ("jobs") when a step needs something external done. |
-| **Job workers** (`worker/` — our two Java classes) | Small standalone programs we wrote. Each one polls Zeebe asking "any jobs of type X for me?", does the actual work when one shows up, and reports back done/failed. |
-| **The REST API** | How anything talks to Zeebe: start a process, fetch jobs, complete a task, etc. Same API whether the caller is our curl command, a real docs-site widget, or Tasklist's UI. |
+| **Job workers** (`worker/`) | Two small standalone Java programs. Each one polls Zeebe asking "any jobs of type X?", does the actual work when one shows up, and reports back done/failed. |
+| **The REST API** | How anything talks to Zeebe: start a process, fetch jobs, complete a task, etc. Same API whether the caller is a script, a docs-site widget, or Tasklist's own UI. |
 | **Tasklist / Operate** | Camunda's own web UIs, built on top of that same API/data — Tasklist for humans to act on their assigned steps, Operate to inspect any instance's full history and current variables. |
 
 Zeebe itself has no idea what "documentation feedback" means. It only knows
 it's running a flowchart called `doc-feedback-triage` with some named steps.
 All of the domain meaning — what `page`/`comment`/`category` mean, what
 "spam" means, what to do about it — lives in the BPMN model's structure and
-in our two workers' code.
+in the two job workers' code, not in Camunda itself.
 
 ## Starting a run: the API call
 
@@ -40,12 +41,13 @@ Content-Type: application/json
   it — `page` and `comment` only mean something because
   `ClassifyFeedbackWorker` (below) is written to expect exactly those two
   names.
-- The response includes a `processInstanceKey` — the ID of this specific
+- The response includes a `processInstanceKey` — the ID of that specific
   run, useful for looking it up in Operate.
 
-In a real deployment, a docs site's own feedback widget backend would make
-this exact call whenever a reader submitted a comment. There's no such
-widget here — the curl command **is** the stand-in for it.
+In a production deployment, a docs site's own feedback-widget backend would
+make this exact call whenever a reader submitted a comment. This project has
+no such widget — a plain API call stands in for it, demonstrating the
+orchestration logic independent of any particular frontend.
 
 Official reference: [Create process instance](https://docs.camunda.io/docs/apis-tools/orchestration-cluster-api-rest/specifications/create-process-instance/).
 
@@ -58,12 +60,12 @@ instance reaches one, Zeebe creates a **job**: a unit of work tagged with a
 job type (e.g. `classify-feedback`), sitting in an internal queue, waiting
 for a worker.
 
-Zeebe does not call our code directly — it's the other way around. Workers
-continuously ask Zeebe "any jobs of type X?" (polling). This is why the
-workers have to already be running (`mvn spring-boot:run`) for anything to
-happen after an instance is started.
+Zeebe never calls a worker's code directly — it's the other way around.
+Workers continuously ask Zeebe "any jobs of type X?" (polling). This means
+the job workers need to already be running for anything to happen after an
+instance is started.
 
-## What the Java workers do
+## What the job workers do
 
 **`ClassifyFeedbackWorker`** — subscribes to job type `classify-feedback`.
 When it activates a job, it reads that instance's `page` and `comment`
@@ -95,7 +97,7 @@ them into a sequence.
    Zeebe evaluates itself, using a simple expression (`category = "spam"`)
    against the variables just written.
 4. **If spam** → straight to the **Discarded** end event. Instance
-   complete. No human ever sees it, no GitHub issue is filed.
+   complete. No human ever sees it, and no GitHub issue is filed.
 5. **If not spam** → **Review classification**, a *user task* (not a
    service task — no worker, no external code). It shows up as an item in
    Tasklist for a person to open, see the AI's classification, and confirm
@@ -108,9 +110,9 @@ them into a sequence.
 
 ## Where to see it happen
 
-- **Tasklist** — the human review step from #5 shows up here as a task to
-  claim and complete.
+- **Tasklist** — the human review step from step 5 shows up here as a task
+  to claim and complete.
 - **Operate** — the full audit trail for any instance: every variable at
   every point, which branch it took, whether it's still running or done.
-  This is the real record of what happened, including instances that were
-  auto-discarded as spam and never touched a GitHub issue.
+  This is the complete record of what happened, including instances that
+  were auto-discarded as spam and never reached a GitHub issue.
