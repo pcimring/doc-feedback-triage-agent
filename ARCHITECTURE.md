@@ -24,7 +24,7 @@ out the other end. It assumes no prior BPMN or Camunda knowledge.
 
 | Piece | What it is |
 |---|---|
-| **BPMN process definition** (`models/doc-feedback-triage.bpmn`) | The flowchart built for this demo: the steps documentation feedback goes through, and the order/branching rules between them (e.g. discard if spam, otherwise route to a human first). It's the artifact that defines what "doc-feedback-triage" actually does — Zeebe executes it, turning a diagram into a real, running process rather than just documentation of one. |
+| **BPMN process definition** (`models/doc-feedback-triage.bpmn`) | The flowchart built for this demo: the steps the feedback goes through, and the order/branching rules between them (e.g. discard if spam, otherwise route to a human first). It's the artifact that defines what "doc-feedback-triage" actually does — Zeebe executes it, turning a diagram into a real, running process rather than just documentation of one. |
 | **Zeebe** | Camunda 8's process engine. It reads the flowchart and, for every submission, walks one instance of it through the steps — tracking where that instance currently is, evaluating branches, and creating work items ("jobs") when a step needs something external done. |
 | **Job workers** (`worker/`) | Two small standalone Java programs built for this demo. They demonstrate how external systems — an LLM (Claude) and GitHub — plug into a Camunda process: each one polls Zeebe asking "any jobs of type X?", does the actual work when one shows up, and reports back done/failed. |
 | **The REST API** | How anything talks to Zeebe: start a process, fetch jobs, complete a task, etc. Same API whether the caller is a script, a docs-site widget, or Tasklist's own UI. |
