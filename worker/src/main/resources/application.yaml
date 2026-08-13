@@ -3,8 +3,8 @@ camunda:
     mode: self-managed
     auth:
       method: basic
-      username: demo
-      password: demo
+      username: ${CAMUNDA_USERNAME:demo}
+      password: ${CAMUNDA_PASSWORD:demo}
     grpc-address: http://localhost:26500
     rest-address: http://localhost:8080
 
